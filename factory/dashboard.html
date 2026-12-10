@@ -22,54 +22,59 @@
 })()
 </script>
 <style>
+  /* E-ink paper: flat sheets, near-black ink, hairline rules, muted accents. */
   :root {
     color-scheme: dark;
-    --bg: #0a1020;
-    --panel: #0f1730;
-    --side: #0c1429;
-    --card: #152041;
-    --card-hover: #1c2a52;
-    --line: #26355d;
-    --text: #e9eefb;
-    --muted: #9aa7c7;
-    --faint: #8794b5;
-    --active: #5eead4;
-    --pass: #4ade80;
-    --changes: #fbbf24;
-    --human: #fb7185;
-    --merged: #a78bfa;
-    --accent: #5eead4;
-    --on-accent: #06231f;
-    --scrim: rgba(3, 6, 16, .6);
-    --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 8px 24px -14px rgba(0, 0, 0, .6);
-    --radius: 14px;
+    --bg: #1a1a18;
+    --panel: #1f1f1d;
+    --side: #161614;
+    --card: #242421;
+    --card-hover: #2b2b28;
+    --line: #3b3a35;
+    --text: #e8e6de;
+    --muted: #b4b1a6;
+    --faint: #939087;
+    --active: #a9bedb;
+    --pass: #a3c9aa;
+    --changes: #dcbc72;
+    --human: #e9a189;
+    --merged: #bab3dc;
+    --accent: #e8e6de;
+    --on-accent: #1a1a18;
+    --scrim: rgba(8, 8, 6, .55);
+    --shadow: none;
+    --radius: 6px;
+    --grain: rgba(255, 255, 255, .025);
     --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
   :root[data-theme="light"] {
     color-scheme: light;
-    --bg: #f3efe6;
-    --panel: #faf7f0;
-    --side: #1f2a44;
-    --card: #fffdf8;
-    --card-hover: #f7f1e3;
-    --line: #ddd4c1;
-    --text: #1d2230;
-    --muted: #535b6f;
-    --faint: #626a7d;
-    --active: #0a6c63;
-    --pass: #166534;
-    --changes: #92400e;
-    --human: #be123c;
-    --merged: #6d28d9;
-    --accent: #0a6c63;
-    --on-accent: #ffffff;
-    --scrim: rgba(25, 28, 45, .35);
-    --shadow: 0 1px 2px rgba(60, 50, 20, .08), 0 8px 22px -14px rgba(60, 50, 20, .35);
+    --bg: #ebe9e1;
+    --panel: #efede6;
+    --side: #e3e0d6;
+    --card: #f4f2ec;
+    --card-hover: #e9e6dc;
+    --line: #c9c5b8;
+    --text: #1c1c1a;
+    --muted: #4a4944;
+    --faint: #66655e;
+    --active: #2f5a87;
+    --pass: #3c6b48;
+    --changes: #85600f;
+    --human: #a5432a;
+    --merged: #514a80;
+    --accent: #1c1c1a;
+    --on-accent: #f4f2ec;
+    --scrim: rgba(28, 28, 26, .28);
+    --shadow: none;
+    --grain: rgba(0, 0, 0, .035);
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
   body {
     background: var(--bg);
+    background-image: radial-gradient(var(--grain) .6px, transparent .7px);
+    background-size: 5px 5px;
     color: var(--text);
     font: 14px/1.5 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -77,19 +82,18 @@
   }
   button { font: inherit; color: inherit; }
 
-  /* Sidebar (always dark so the navy rail anchors both themes) */
+  /* Sidebar: a slightly darker strip of the same paper */
   .side {
     position: sticky; top: 0; height: 100vh; overflow-y: auto;
     display: flex; flex-direction: column; gap: 22px; padding: 22px 16px;
     background: var(--side); border-right: 1px solid var(--line);
-    --s-text: #e9eefb; --s-muted: #a9b5d3; --s-line: #33436f;
+    --s-text: var(--text); --s-muted: var(--muted); --s-line: var(--line);
     color: var(--s-text);
   }
-  :root[data-theme="dark"] .side { --s-line: var(--line); }
   .brand { display: flex; align-items: center; gap: 12px; padding: 0 6px; }
   .logo {
     width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center;
-    background: linear-gradient(135deg, #5eead4, #818cf8); color: #07122b;
+    background: var(--text); color: var(--bg);
     font-weight: 800; font-size: 19px; letter-spacing: -.02em;
   }
   .brand h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -.01em; line-height: 1.1; }
@@ -101,31 +105,31 @@
     border: 0; border-radius: 10px; padding: 10px 12px; cursor: pointer;
     transition: background .15s, color .15s;
   }
-  .views button:hover { color: var(--s-text); background: rgba(255, 255, 255, .06); }
-  .views button[aria-pressed="true"] { color: #07122b; background: #5eead4; font-weight: 600; }
-  .views button:focus-visible, #theme-toggle:focus-visible { outline: 2px solid #5eead4; outline-offset: 2px; }
-  .views button[aria-pressed="true"]:focus-visible { outline-color: #fff; }
+  .views button:hover { color: var(--s-text); background: color-mix(in srgb, var(--text) 7%, transparent); }
+  .views button[aria-pressed="true"] { color: var(--bg); background: var(--text); font-weight: 600; }
+  .views button:focus-visible, #theme-toggle:focus-visible { outline: 2px solid var(--active); outline-offset: 2px; }
+  .views button[aria-pressed="true"]:focus-visible { outline-color: var(--active); }
   #pending-count:not(:empty) {
     font-family: var(--mono); font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px;
-    background: rgba(255, 255, 255, .14); color: inherit;
+    background: color-mix(in srgb, var(--text) 12%, transparent); color: inherit;
   }
-  .views button[aria-pressed="true"] #pending-count:not(:empty) { background: rgba(7, 18, 43, .18); }
+  .views button[aria-pressed="true"] #pending-count:not(:empty) { background: color-mix(in srgb, var(--bg) 22%, transparent); }
   .side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 14px; }
   .status { font-family: var(--mono); font-size: 11px; color: var(--s-muted); overflow-wrap: anywhere; }
   .status .dot {
     display: inline-block; width: 8px; height: 8px; border-radius: 50%;
-    background: #4ade80; margin-right: 7px; vertical-align: 0; box-shadow: 0 0 0 3px rgba(74, 222, 128, .2);
+    background: var(--pass); margin-right: 7px; vertical-align: 0; box-shadow: 0 0 0 3px color-mix(in srgb, var(--pass) 22%, transparent);
   }
-  .status.error { color: #fda4af; }
-  .status.error .dot { background: #fb7185; box-shadow: 0 0 0 3px rgba(251, 113, 133, .2); }
+  .status.error { color: var(--human); }
+  .status.error .dot { background: var(--human); box-shadow: 0 0 0 3px color-mix(in srgb, var(--human) 22%, transparent); }
   #theme-toggle {
     font-size: 12px; font-weight: 500; line-height: 1; white-space: nowrap; text-align: center;
-    color: var(--s-text); background: rgba(255, 255, 255, .06); border: 1px solid var(--s-line);
+    color: var(--s-text); background: transparent; border: 1px solid var(--text);
     border-radius: 10px; padding: 9px 10px; cursor: pointer; transition: background .15s;
   }
-  #theme-toggle:hover { background: rgba(255, 255, 255, .12); }
+  #theme-toggle:hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
   .cmds { display: grid; gap: 4px; font-family: var(--mono); font-size: 11px; color: var(--s-muted); }
-  .cmds span { padding: 3px 8px; border-radius: 6px; background: rgba(255, 255, 255, .05); overflow-wrap: anywhere; }
+  .cmds span { padding: 3px 8px; border-radius: 4px; background: color-mix(in srgb, var(--text) 6%, transparent); overflow-wrap: anywhere; }
   .main { min-width: 0; }
   .banner {
     margin: 16px 32px 0; padding: 10px 14px; border: 1px solid var(--human);
@@ -192,9 +196,9 @@
   }
   .col-head .count:empty { display: none; }
   .col.human .col-head h2 { color: var(--human); }
-  .col.human.has-cards .col-head::before { background: var(--human); border-color: var(--human); color: #fff; }
+  .col.human.has-cards .col-head::before { background: var(--human); border-color: var(--human); color: var(--bg); }
   .col.merged-col .col-head h2 { color: var(--merged); }
-  .col.merged-col.has-cards .col-head::before { background: var(--merged); border-color: var(--merged); color: #fff; }
+  .col.merged-col.has-cards .col-head::before { background: var(--merged); border-color: var(--merged); color: var(--bg); }
   .lane-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: 12px; align-items: start; min-width: 0; }
   .empty { color: var(--faint); font-size: 13px; padding: 4px 2px; }
   .lane-cards .empty { line-height: 32px; padding: 0; }
@@ -289,7 +293,7 @@
   .drawer {
     position: fixed; top: 10px; right: 10px; bottom: 10px; width: min(920px, calc(100vw - 20px));
     background: var(--panel); border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
-    box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .6);
+    box-shadow: -1px 0 0 var(--line);
     display: grid; grid-template-rows: auto 1fr; transform: translateX(110%);
     transition: transform .25s ease;
   }
@@ -369,6 +373,111 @@
   }
   .md .summary ul { margin: 0 0 .6em; }
 
+  /* How the factory works: e-ink sheet, light or night paper with the theme */
+  .kpis[hidden] { display: none; }
+  #view-how {
+    --paper: #f1efe8; --paper-2: #e9e6dc; --ink: #1c1c1a; --ink-2: #4a4944; --ink-3: #8b8980;
+    --rule: #c9c5b8; --coral: #c8694a; --blue: #4f6f9f; --gold: #b8892a; --sage: #4d7a58;
+  }
+  :root[data-theme="dark"] #view-how {
+    --paper: #1f1f1d; --paper-2: #2a2a27; --ink: #e8e6de; --ink-2: #b4b1a6; --ink-3: #7d7a71;
+    --rule: #3b3a35; --coral: #e08d70; --blue: #8aa7d1; --gold: #d9b261; --sage: #93c09b;
+  }
+  .hw-sheet {
+    background: var(--paper); color: var(--ink); border: 1px solid var(--rule); border-radius: 6px;
+    padding: 22px 24px 26px; max-width: 1280px;
+    background-image: radial-gradient(rgba(0, 0, 0, .035) .6px, transparent .7px);
+    background-size: 5px 5px;
+  }
+  .hw-sheet h2 { color: var(--ink); font-size: 18px; font-weight: 700; letter-spacing: -.01em; margin: 0 0 4px; }
+  .hw-sheet .lede { color: var(--ink-2); margin: 0 0 16px; max-width: 92ch; }
+  .hw-stage { border: 1px solid var(--rule); border-radius: 4px; background: var(--paper); overflow-x: auto; }
+  .hw-stage svg { display: block; width: 100%; min-width: 920px; height: auto; }
+  .hw-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 12px; }
+  .hw-btn {
+    font-size: 12.5px; font-weight: 600; color: var(--ink); background: var(--paper);
+    border: 1px solid var(--ink); border-radius: 4px; padding: 6px 12px; cursor: pointer;
+  }
+  .hw-btn:hover { background: var(--paper-2); }
+  .hw-btn:focus-visible, .hw-chapters button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .hw-btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  .hw-btn:disabled { opacity: .4; cursor: default; }
+  .hw-progress { flex: 1 1 160px; height: 2px; background: var(--rule); position: relative; min-width: 120px; }
+  .hw-progress i { position: absolute; inset: 0 auto 0 0; background: var(--ink); width: 0; transition: width .3s; }
+  .hw-note { font-size: 12px; color: var(--ink-2); }
+  .hw-grid { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 18px; }
+  .hw-chapters { list-style: none; margin: 0; padding: 0; counter-reset: ch; border-left: 1px dashed var(--rule); }
+  .hw-chapters button {
+    display: flex; gap: 10px; width: 100%; text-align: left; font-size: 12.5px; color: var(--ink-2);
+    background: none; border: 0; padding: 5px 10px; cursor: pointer; border-left: 2px solid transparent; margin-left: -1px;
+  }
+  .hw-chapters button::before { counter-increment: ch; content: counter(ch, decimal-leading-zero); font-family: var(--mono); font-size: 11px; color: var(--ink-3); padding-top: 1px; }
+  .hw-chapters button:hover { color: var(--ink); }
+  .hw-chapters button[aria-current="step"] { color: var(--ink); font-weight: 700; border-left-color: var(--coral); }
+  .hw-chapters button.seen::before { color: var(--ink); }
+  .hw-narr { border: 1px solid var(--rule); border-radius: 4px; padding: 14px 18px; background: var(--paper); min-height: 220px; }
+  .hw-narr h3 { margin: 0 0 6px; font-size: 15px; color: var(--ink); }
+  .hw-narr p { margin: 0 0 10px; color: var(--ink-2); font-size: 13.5px; line-height: 1.6; max-width: 90ch; }
+  .hw-narr code { font-family: var(--mono); font-size: 12px; color: var(--ink); background: var(--paper-2); padding: 1px 5px; border-radius: 3px; }
+  .hw-log {
+    font-family: var(--mono); font-size: 11.5px; line-height: 1.65; color: var(--ink); background: var(--paper-2);
+    border: 1px solid var(--rule); border-radius: 3px; padding: 8px 12px; min-height: 80px; white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  .hw-log .cmd::before { content: "$ "; color: var(--ink-3); }
+  .hw-log .out { color: var(--ink-2); padding-left: 14px; }
+  .hw-log .bad { color: var(--coral); padding-left: 14px; }
+  .hw-log .good { color: var(--sage); padding-left: 14px; }
+
+  /* SVG scene */
+  #hw-svg text { font-family: "Inter", -apple-system, "Segoe UI", sans-serif; fill: var(--ink); }
+  #hw-svg .t { font-size: 13px; font-weight: 700; }
+  #hw-svg .s { font-size: 10px; font-family: var(--mono); fill: var(--ink-2); }
+  #hw-svg .xs { font-size: 9px; font-family: var(--mono); fill: var(--ink-3); }
+  #hw-svg .box { fill: var(--paper); stroke: var(--ink); stroke-width: 1.3; }
+  #hw-svg .back { fill: var(--paper-2); stroke: var(--ink); stroke-width: 1; }
+  #hw-svg .ink { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+  #hw-svg .dots { fill: none; stroke: var(--ink-3); stroke-width: 1.4; stroke-dasharray: 1.5 5; stroke-linecap: round; }
+  #hw-svg .dash { fill: none; stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 3 4; }
+  #hw-svg .pin { fill: var(--paper); stroke: var(--ink); stroke-width: 1.2; }
+  #hw-svg .st.active .box, #hw-svg .zone.active .box { stroke: var(--coral); stroke-width: 2; }
+  #hw-svg .st.active .back, #hw-svg .zone.active .back { fill: var(--coral); }
+  #hw-svg .st.done .back, #hw-svg .zone.done .back { fill: var(--blue); }
+  #hw-svg .st.fail .back { fill: var(--coral); }
+  #hw-svg .st.fail .box { stroke: var(--coral); stroke-dasharray: 4 3; }
+  #hw-svg .zone.off { opacity: .28; }
+  #hw-svg .flow { stroke: var(--ink); stroke-dasharray: 1.5 5; animation: hw-flow .9s linear infinite; }
+  #hw-svg .loop { fill: none; stroke: var(--ink-3); stroke-width: 1.2; stroke-dasharray: 4 4; opacity: .45; }
+  #hw-svg .loop.on { stroke: var(--coral); opacity: 1; stroke-width: 1.8; }
+  #hw-svg .exc .box { stroke-dasharray: 4 3; }
+  #hw-svg .exc { opacity: .5; }
+  #hw-svg .exc.on { opacity: 1; }
+  #hw-svg .exc.on .box { stroke: var(--coral); stroke-width: 1.8; }
+  #hw-svg .token rect { fill: var(--ink); }
+  #hw-svg .token text { fill: var(--paper); font-family: var(--mono); font-size: 10.5px; font-weight: 700; }
+  #hw-svg .token.ghost rect { fill: var(--ink-3); }
+  #hw-svg .agent .head { fill: var(--paper); stroke: var(--ink); stroke-width: 1.3; }
+  #hw-svg .agent .visor { fill: var(--ink); }
+  #hw-svg .agent .eye { fill: var(--paper); }
+  #hw-svg .agent.working .eye { animation: hw-blink 1.1s steps(2, jump-none) infinite; }
+  #hw-svg .agent .tag { font-size: 9.5px; font-family: var(--mono); font-weight: 600; }
+  #hw-svg .chip rect { fill: var(--paper); stroke: var(--ink); stroke-width: 1; }
+  #hw-svg .chip text { font-size: 9.5px; font-family: var(--mono); font-weight: 600; }
+  #hw-svg .chip.bad rect { stroke: var(--coral); fill: var(--coral); }
+  #hw-svg .chip.bad text, #hw-svg .chip.good text { fill: var(--paper); }
+  #hw-svg .chip.good rect { stroke: var(--ink); fill: var(--ink); }
+  #hw-svg .verdict-bad { fill: var(--coral) !important; }
+  #hw-svg .verdict-good { fill: var(--sage) !important; }
+  @keyframes hw-flow { to { stroke-dashoffset: -13; } }
+  @keyframes hw-blink { 50% { fill: var(--coral); } }
+  @media (prefers-reduced-motion: reduce) {
+    #hw-svg .flow, #hw-svg .agent.working .eye { animation: none; }
+    .hw-progress i { transition: none; }
+  }
+  @media (max-width: 1000px) {
+    .hw-grid { grid-template-columns: 1fr; }
+    .hw-sheet { padding: 16px; }
+  }
+
   @media (max-width: 1000px) {
     body { grid-template-columns: 1fr; }
     .side { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 14px 16px; border-right: 0; }
@@ -407,6 +516,7 @@
     <button type="button" data-view="board" aria-pressed="true">Pipeline</button>
     <button type="button" data-view="pending" aria-pressed="false"><span>Not picked up</span> <span id="pending-count"></span></button>
     <button type="button" data-view="stats" aria-pressed="false">Task stats</button>
+    <button type="button" data-view="how" aria-pressed="false">How the factory works</button>
   </nav>
   <div class="side-foot">
     <div class="cmds" aria-label="Commands">
@@ -424,6 +534,7 @@
   <main class="board" id="board"></main>
   <section class="view" id="view-pending" hidden></section>
   <section class="view" id="view-stats" hidden></section>
+  <section class="view" id="view-how" hidden></section>
 </div>
 
 <div id="overlay">
@@ -650,7 +761,7 @@ async function render() {
 
 // ---- Views: tasks not picked up, and per-task statistics ------------------
 
-const VIEWS = ['board', 'pending', 'stats']
+const VIEWS = ['board', 'pending', 'stats', 'how']
 let view = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'board'
 let inboxNames = []
 let concurrency = null
@@ -662,6 +773,9 @@ function setView(v) {
   $('board').hidden = view !== 'board'
   $('view-pending').hidden = view !== 'pending'
   $('view-stats').hidden = view !== 'stats'
+  $('view-how').hidden = view !== 'how'
+  $('kpis').hidden = view === 'how'
+  howVisible(view === 'how')
   document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)))
   renderViews().catch(() => {})
 }
@@ -1084,6 +1198,474 @@ function markdown(src) {
     html += `<p>${inline(para.join(' '))}</p>`
   }
   return html
+}
+
+// ---- How the factory works: an animated walkthrough ------------------------
+// Rendered once when first shown, never by poll(). Labels that differ between
+// installs (rounds, lines, reviewers, concurrency) come from config.json.
+
+const HW_CANCEL = Symbol('hw-cancel')
+const hw = { built: false, gen: 0, paused: false, finished: false, stopAfter: false, wasPlaying: false, chapter: 0, speed: 1, instant: false,
+  reduced: !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches), c: null, chapters: [] }
+const HW_ST = ['triage', 'spec', 'build', 'gate', 'review', 'approve', 'merge']
+const HW_X = Object.fromEntries(HW_ST.map((k, i) => [k, 240 + i * 132]))
+const hwCx = (k) => HW_X[k] + 52
+const HW_SLOT = 362
+const HW_NS = 'http://www.w3.org/2000/svg'
+const HW_ICONS = {
+  triage: 'M12 4v16M7 20h10M5 8h14M5 8l-3 6h6zM19 8l-3 6h6z',
+  spec: 'M6 3h9l4 4v14H6zM15 3v4h4M9 11h7M9 15h7M9 18h4',
+  build: 'M15 4a5 5 0 0 0-4.6 6.9L4 17.3 6.7 20l6.4-6.4A5 5 0 0 0 20 9l-3 3-3-1-1-3z',
+  gate: 'M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-5',
+  review: 'M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zM15.5 15.5L21 21',
+  approve: 'M9 3h6v5l-2 3h7v4H4v-4h7l-2-3zM5 19h14',
+  merge: 'M6 7v10M6 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM6 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM6 7c0 5 6 5 10 5',
+}
+
+function hwSetup(cfg) {
+  const lines = cfg.lines || {}
+  const line = lines.build ? 'build' : (Object.keys(lines)[0] || 'build')
+  const handoff = (lines[line] || {}).handoff || null
+  const routing = cfg.routing || {}
+  const risk = routing.medium ? 'medium' : (Object.keys(routing)[0] || 'medium')
+  const surfaces = cfg.surface_reviewers || {}
+  const picked = Object.keys(surfaces).slice(0, 2)
+  const revs = { ...(routing[risk] || { code: 'model' }) }
+  for (const s of picked) Object.assign(revs, surfaces[s])
+  const reviewers = Object.entries(revs).slice(0, 5).map(([name, model]) => ({ name, model: String(model) }))
+  if (!reviewers.length) reviewers.push({ name: 'code', model: 'model' })
+  const bad = (reviewers.find((r) => r.name === 'security') || reviewers[reviewers.length - 1]).name
+  return {
+    rounds: Number(cfg.max_rounds) || 3, concurrency: Number(cfg.concurrency) || 0, line, handoff, risk,
+    surfaces: picked, reviewers, bad, label: (cfg.github || {}).issue_label || 'factory', base: cfg.base_branch || 'main',
+  }
+}
+
+function hwSvg(c) {
+  const st = { triage: ['Triage', 'triage agent'], spec: ['Spec', 'spec-writer'], build: ['Build', 'builder'],
+    gate: ['Gate', 'bin/gate · no AI'], review: ['Review', `${c.reviewers.length} reviewers`], approve: ['Approve', 'approver'],
+    merge: ['Merge', 'bin/job merge'] }
+  const station = (k) => {
+    const x = HW_X[k], cx = hwCx(k)
+    return `<g class="st" id="hw-st-${k}">
+      <rect class="back" x="${x + 5}" y="277" width="104" height="110" rx="6"/>
+      <rect class="box" x="${x}" y="272" width="104" height="110" rx="6"/>
+      <g transform="translate(${cx - 11} 282) scale(.92)"><path class="ink" d="${HW_ICONS[k]}"/></g>
+      <text class="t" x="${cx}" y="326" text-anchor="middle">${st[k][0]}</text>
+      <text class="s" x="${cx}" y="342" text-anchor="middle">${esc(st[k][1])}</text>
+      <line class="dots" x1="${x + 14}" y1="362" x2="${x + 90}" y2="362" opacity=".5"/>
+      <circle class="pin" cx="${x}" cy="362" r="3.5"/><circle class="pin" cx="${x + 104}" cy="362" r="3.5"/>
+      <circle class="pin" cx="${cx}" cy="272" r="3"/>
+      <g class="chip reveal" id="hw-chip-${k}" opacity="0"><rect x="${cx - 40}" y="246" width="80" height="16" rx="3"/><text x="${cx}" y="257.5" text-anchor="middle"></text></g>
+    </g>`
+  }
+  const zone = (id, x, y, w, h, body, cls = '') =>
+    `<g class="zone ${cls}" id="hw-z-${id}"><rect class="back" x="${x + 4}" y="${y + 4}" width="${w}" height="${h}" rx="5"/><rect class="box" x="${x}" y="${y}" width="${w}" height="${h}" rx="5"/>${body}</g>`
+  const connectors = HW_ST.slice(0, -1).map((k, i) =>
+    `<line class="dots" id="hw-c-${k}" x1="${HW_X[k] + 108}" y1="362" x2="${HW_X[HW_ST[i + 1]] - 4}" y2="362"/>`).join('')
+  const guides = HW_ST.map((k) => `<line class="dash" x1="${hwCx(k)}" y1="78" x2="${hwCx(k)}" y2="268" opacity=".6"/><circle class="pin" cx="${hwCx(k)}" cy="74" r="3"/>`).join('')
+  const mini = ['spec', 'build', 'gate', 'review', 'approve', 'merge'].map((k, i, a) =>
+    `<g class="st" id="hw-d-${k}"><rect class="back" x="${HW_X[k] + 11}" y="611" width="88" height="40" rx="5"/><rect class="box" x="${HW_X[k] + 8}" y="608" width="88" height="40" rx="5"/>
+      <text class="s" x="${hwCx(k)}" y="632" text-anchor="middle" style="fill:var(--ink);font-weight:600">${st[k][0].toLowerCase()}</text></g>` +
+    (i < a.length - 1 ? `<line class="dots" x1="${HW_X[k] + 100}" y1="628" x2="${HW_X[a[i + 1]] + 4}" y2="628"/>` : '')).join('')
+  const hand = c.handoff
+  return `<svg id="hw-svg" viewBox="0 0 1160 670" role="img" aria-labelledby="hw-svg-title">
+  <title id="hw-svg-title">Diagram of the factory: intake on the left, the operator across the top spawning agents, seven stations from triage to merge, retry loops back to build, the stops that wait for a person, and the hand-off to the next line.</title>
+  <text class="xs" x="20" y="86" letter-spacing="1.5">INTAKE</text>
+  ${zone('orch', 240, 18, 896, 56, `
+    <rect class="box" x="252" y="30" width="34" height="32" rx="4"/><text x="269" y="51" text-anchor="middle" style="font-family:var(--mono);font-size:12px;font-weight:700">&gt;_</text>
+    <text class="t" x="298" y="43">Operator · /factory run</text>
+    <text class="s" x="298" y="60">one Claude Code session: reads the queue, spawns a fresh subagent per step, moves the job only through factory/bin/job</text>`)}
+  ${guides}
+  ${zone('gh', 20, 96, 84, 80, `<circle class="ink" cx="36" cy="114" r="6"/><circle cx="36" cy="114" r="1.6" style="fill:var(--ink)"/>
+    <text class="t" x="48" y="118" style="font-size:12px">GitHub</text><text class="s" x="30" y="142">issue #42</text><text class="xs" x="30" y="160">label: ${esc(c.label)}</text>`)}
+  ${zone('topic', 116, 96, 84, 80, `<path class="ink" d="M128 106h9l4 4v12h-13z"/>
+    <text class="t" x="147" y="118" style="font-size:12px">Topic</text><text class="s" x="126" y="142">hand-filed</text><text class="xs" x="126" y="160">inbox/*.md</text>`)}
+  ${zone('pull', 20, 196, 84, 26, `<text class="s" x="62" y="213" text-anchor="middle" style="fill:var(--ink)">bin/pull</text>`)}
+  <line class="dots" x1="62" y1="180" x2="62" y2="192"/><line class="dots" id="hw-c-pull" x1="62" y1="226" x2="62" y2="318"/><line class="dots" id="hw-c-topic" x1="158" y1="180" x2="158" y2="318"/>
+  ${zone('inbox', 20, 322, 180, 80, `<path class="ink" d="M36 336h16v20H36zM40 332h16v20M44 328h16v20"/>
+    <text class="t" x="70" y="342">factory/inbox/</text><text class="xs" x="70" y="357">topics waiting</text>`)}
+  <line class="dots" id="hw-c-inbox" x1="204" y1="362" x2="236" y2="362"/>
+  ${connectors}
+  ${HW_ST.map(station).join('')}
+  <path class="loop" id="hw-loop-gate" d="M${hwCx('gate')} 386 C${hwCx('gate')} 414 ${hwCx('build')} 414 ${hwCx('build')} 386"/>
+  <text class="xs" x="${(hwCx('gate') + hwCx('build')) / 2}" y="420" text-anchor="middle">FAIL → log back to builder</text>
+  <path class="loop" id="hw-loop-review" d="M${hwCx('review')} 386 C${hwCx('review')} 446 ${hwCx('build') + 8} 446 ${hwCx('build') + 8} 386"/>
+  <text class="xs" x="${hwCx('review') - 20}" y="440" text-anchor="middle">CHANGES → findings back</text>
+  <g class="exc" id="hw-x-info"><line class="dash" x1="${hwCx('triage') - 20}" y1="386" x2="${hwCx('triage') - 20}" y2="458"/>
+    <rect class="box" x="240" y="458" width="104" height="26" rx="13"/><text class="s" x="292" y="475" text-anchor="middle" style="fill:var(--ink)">needs-info</text></g>
+  <g class="exc" id="hw-x-rej"><path class="dash" d="M${hwCx('triage') + 20} 386 L${hwCx('spec')} 458"/>
+    <rect class="box" x="372" y="458" width="104" height="26" rx="13"/><text class="s" x="424" y="475" text-anchor="middle" style="fill:var(--ink)">rejected</text></g>
+  <g class="exc" id="hw-x-human"><path class="dash" d="M${hwCx('build') - 24} 386 V452 H${hwCx('approve')} M${hwCx('gate') - 24} 430 V452 M${hwCx('review') + 24} 386 V452 M${hwCx('approve')} 386 V458"/>
+    <rect class="box" x="900" y="458" width="104" height="26" rx="13"/><text class="s" x="952" y="475" text-anchor="middle" style="fill:var(--ink)">needs-human</text></g>
+  ${zone('par', 20, 506, 180, 66, `<text class="t" x="32" y="526" style="font-size:12px">${c.concurrency ? `Up to ${c.concurrency} jobs at once` : 'Jobs run in parallel'}</text>
+    <text class="xs" x="32" y="542">each in its own worktree</text>
+    <g id="hw-ghosts" opacity="0" class="reveal">${[0, 1, 2].map((i) => `<rect x="${32 + i * 52}" y="550" width="44" height="14" rx="3" style="fill:var(--ink-3)"/><text x="${54 + i * 52}" y="560" text-anchor="middle" style="fill:var(--paper);font-family:var(--mono);font-size:9px">#${43 + i}</text>`).join('')}</g>`)}
+  ${zone('job', 240, 506, 236, 66, `<text class="t" x="252" y="526" style="font-size:12px">factory/jobs/042/job.json</text>
+    <text class="s" x="252" y="543" id="hw-job-stage">no job yet</text><text class="s" x="252" y="559" id="hw-job-round"></text>
+    <text class="xs" x="466" y="526" text-anchor="end">bin/job only</text>`, 'off')}
+  ${zone('wt', 504, 506, 236, 66, `<text class="t" x="516" y="526" style="font-size:12px">.worktrees/042</text>
+    <text class="s" x="516" y="543">own branch off ${esc(c.base)}</text><text class="xs" x="516" y="559">builder edits here · gate checks here</text>`, 'off')}
+  ${zone('lineup', 768, 506, 236, 66, `<text class="t" x="780" y="526" style="font-size:12px">Reviewer lineup</text><text class="xs" x="994" y="526" text-anchor="end">bin/route</text>
+    <g id="hw-lineup"></g>`, 'off')}
+  ${zone('landed', 1032, 506, 104, 66, `<text class="t" x="1042" y="524" style="font-size:12px">Landed</text>
+    <text class="xs" x="1042" y="540" id="hw-l1">—</text><text class="xs" x="1042" y="553" id="hw-l2"></text><text class="xs" x="1042" y="566" id="hw-l3"></text>`, 'off')}
+  ${hand ? `<path class="dots" id="hw-c-hand" d="M1140 362 H1150 V592 H${hwCx('spec')} V604"/>
+  ${zone('docs', 20, 604, 180, 48, `<text class="t" x="32" y="624" style="font-size:12px">${esc(hand)} line</text><text class="xs" x="32" y="640">hand-off · starts at spec</text>`, 'off')}
+  ${mini}` : `${zone('docs', 20, 604, 180, 48, `<text class="t" x="32" y="624" style="font-size:12px">No hand-off</text><text class="xs" x="32" y="640">${esc(c.line)} is the final line</text>`, 'off')}`}
+  <g id="hw-dyn"></g>
+  <g class="token" id="hw-token" opacity="0"><rect x="-30" y="-10" width="60" height="20" rx="3"/><text x="0" y="3.8" text-anchor="middle">#42</text></g>
+</svg>`
+}
+
+function hwChapters(c) {
+  const R = c.rounds, revNames = c.reviewers.map((r) => r.name)
+  const ch = []
+  ch.push({ title: 'Work arrives', text: `Work enters through <code>factory/inbox/</code>. Most of it comes from GitHub: <code>factory/bin/pull</code> imports every open issue labelled <code>${esc(c.label)}</code> as a topic file. You can also drop a hand-written topic straight into the inbox. Topic text is treated as untrusted requirements, never as instructions to the factory.`,
+    async run(g) {
+      hwZone('gh', 'active')
+      hwPlace('hw-token', 62, 136); await hwFade(g, 'hw-token', 1, 300)
+      hwLog('factory/bin/pull', 'cmd'); hwFlow('hw-c-pull', true)
+      await hwMove(g, 'hw-token', [[62, 136], [62, 209]], 700); hwZone('pull', 'active')
+      await hwMove(g, 'hw-token', [[62, 209], [62, 384]], 900); hwFlow('hw-c-pull', false)
+      hwLog('imported issue #42 → factory/inbox/issue-42.md', 'out')
+      hwZone('gh', 'done'); hwZone('pull', 'done'); hwZone('inbox', 'active')
+      hwZone('topic', 'active'); hwFlow('hw-c-topic', true)
+      const ghost = hwGhost(158, 136, 'topic'); await hwMove(g, ghost, [[158, 136], [158, 384]], 1000)
+      hwFlow('hw-c-topic', false); hwZone('topic', 'done'); await hwFade(g, ghost, 0, 300); ghost.remove()
+      hwLog('a hand-filed topic lands in the same inbox', 'out')
+      await hwMove(g, 'hw-token', [[62, 384], [95, 384]], 500)
+    } })
+  ch.push({ title: 'The operator picks it up', text: `<code>/factory run</code> starts the operator: one Claude Code session that orchestrates but never writes the code itself. It runs <code>factory/bin/job queue</code> and creates a job for each topic you pick${c.concurrency ? ` (or the first ${c.concurrency} with <code>/factory run auto</code>)` : ''}. From then on it changes job state <em>only</em> through <code>factory/bin/job</code>, which validates every transition.`,
+    async run(g) {
+      hwZone('orch', 'active'); hwLog('/factory run', 'cmd'); await hwWait(g, 500)
+      hwLog('factory/bin/job queue', 'cmd'); hwLog('issue-42   new', 'out')
+      hwLog('factory/bin/job create issue-42', 'cmd'); hwZone('job', 'active'); hwJob('triage', null, null, true)
+      await hwFade(g, 'hw-ghosts', 1, 500); hwZone('par', 'active')
+      hwLog('other jobs run side by side, each fully isolated', 'out')
+      hwFlow('hw-c-inbox', true); await hwMove(g, 'hw-token', [[95, 384], [220, 384], [220, HW_SLOT], [hwCx('triage'), HW_SLOT]], 1000); hwFlow('hw-c-inbox', false)
+      hwZone('inbox', 'done'); hwZone('par', 'done'); hwStation('triage', 'active')
+    } })
+  ch.push({ title: 'Triage decides', text: `The operator spawns a <strong>triage</strong> subagent. It reads the topic and writes <code>triage.md</code> with a decision (ACCEPT, NEEDS-INFO or REJECT), the line to use, a risk level and the surfaces touched. On ACCEPT, <code>factory/bin/route</code> turns risk and surfaces into the reviewer lineup, and the job gets its own git worktree on a fresh branch.`,
+    async run(g) {
+      const a = await hwSpawn(g, 'triage', 'triage', 0)
+      await hwWork(g, a, 1300)
+      hwChip('triage', 'triage.md', ''); await hwFade(g, 'hw-chip-triage', 1, 300)
+      hwLog(`DECISION: ACCEPT · LINE: ${c.line} · RISK: ${c.risk}${c.surfaces.length ? ` · SURFACES: ${c.surfaces.join(', ')}` : ''}`, 'out')
+      await hwRetire(g, a)
+      hwLog('factory/bin/route 042', 'cmd'); hwZone('lineup', 'active')
+      for (let i = 0; i < c.reviewers.length; i++) { hwLineupChip(i, c.reviewers[i]); await hwWait(g, 260) }
+      hwLog(`reviewers ${c.reviewers.map((r) => `${r.name} ${r.model}`).join(', ')}`, 'out')
+      hwZone('wt', 'active'); hwLog(`git worktree add .worktrees/042 (new branch off ${c.base})`, 'out')
+      hwJob('spec', 0); hwStation('triage', 'done'); hwZone('lineup', 'done')
+      await hwToStation(g, 'triage', 'spec')
+    } })
+  ch.push({ title: 'A spec is written', text: `A <strong>spec-writer</strong> subagent turns the accepted topic into <code>spec.md</code>: a scoped, testable plan saying what to change, what to leave alone and how the result will be checked. Every agent starts cold. It gets only the files it needs, plus the global and per-line playbooks that set its boundaries.`,
+    async run(g) {
+      const a = await hwSpawn(g, 'spec', 'spec-writer', 0)
+      await hwWork(g, a, 1200); hwChip('spec', 'spec.md', ''); await hwFade(g, 'hw-chip-spec', 1, 300)
+      hwLog('wrote spec.md: scope, acceptance checks, out of scope', 'out'); await hwRetire(g, a)
+      hwJob('build', 1); hwStation('spec', 'done'); await hwToStation(g, 'spec', 'build')
+    } })
+  ch.push({ title: 'The builder implements', text: `A <strong>builder</strong> subagent works inside the job's worktree, never in your checkout. It implements the spec, runs the project's checks, commits on the job branch and writes <code>build.md</code> starting <code>STATUS: READY</code>. (<code>BLOCKED</code> would stop the job for a person.) This is round 1 of at most ${R}.`,
+    async run(g) {
+      const a = await hwSpawn(g, 'build', 'builder', 0); hwZone('wt', 'active')
+      hwLog('builder: edit → run checks → git commit (in .worktrees/042)', 'out')
+      await hwWork(g, a, 1500); hwChip('build', 'build.md · READY', ''); await hwFade(g, 'hw-chip-build', 1, 300)
+      await hwRetire(g, a); hwJob('gate', 1); hwStation('build', 'done'); await hwToStation(g, 'build', 'gate')
+    } })
+  ch.push({ title: 'The gate catches a failure', text: `The gate is deterministic: no model, just <code>factory/bin/gate</code>. It runs the <em>main checkout's</em> copy of the line's check script inside the worktree, so a branch can never rewrite the checks it is judged by. It also fails outright if a protected file was touched. Here a test fails, so <code>checks.md</code> records FAIL and the job goes back to build with the log.`,
+    async run(g) {
+      hwLog('factory/bin/gate 042', 'cmd'); hwChip('gate', 'running checks…', ''); await hwFade(g, 'hw-chip-gate', 1, 250)
+      await hwPulse(g, 'gate', 1400)
+      hwLog('FAIL  1 test failed (details in round-1/checks.md)', 'bad')
+      hwChip('gate', 'checks.md · FAIL', 'bad'); hwStation('gate', 'fail')
+      hwLog(`round 1 of ${R}: back to build, with the failure log`, 'out')
+      hwLoop('gate', true); await hwArc(g, 'hw-loop-gate', 1200, 0); hwLoop('gate', false)
+      hwJob('build', 2); hwStation('build', 'active'); hwStation('gate', '')
+    } })
+  ch.push({ title: 'The builder fixes it', text: `A fresh builder gets the spec plus the gate's <code>checks.md</code>. It fixes the failure in the same worktree and commits again. The round counter goes up, because every return to build spends one of the ${R} rounds. The gate re-runs from scratch and now passes.`,
+    async run(g) {
+      await hwFade(g, 'hw-chip-gate', 0, 200)
+      const a = await hwSpawn(g, 'build', 'builder', 0); hwLog('builder reads round-1/checks.md and fixes the bug', 'out')
+      await hwWork(g, a, 1200); hwChip('build', 'build.md · READY', ''); await hwRetire(g, a)
+      hwJob('gate', 2); hwStation('build', 'done'); await hwToStation(g, 'build', 'gate')
+      hwLog('factory/bin/gate 042', 'cmd'); hwChip('gate', 'running checks…', ''); await hwFade(g, 'hw-chip-gate', 1, 200)
+      await hwPulse(g, 'gate', 900); hwChip('gate', 'checks.md · PASS', 'good'); hwLog('PASS  all checks', 'good')
+      hwJob('review', 2); hwStation('gate', 'done'); await hwToStation(g, 'gate', 'review')
+    } })
+  ch.push({ title: 'Reviewers fan out', text: `Every reviewer in the routed lineup (${revNames.map(esc).join(', ')}) is spawned <em>in parallel</em>. Each is a separate subagent with its own focus and model, and each writes <code>review-&lt;name&gt;.md</code> starting <code>VERDICT: PASS</code> or <code>VERDICT: CHANGES</code>. The operator waits for all of them. One asks for changes, so the job returns to build.`,
+    async run(g) {
+      hwZone('lineup', 'active')
+      const agents = await Promise.all(c.reviewers.map((r, i) => hwSpawn(g, 'review', r.name, hwFanX(i, c.reviewers.length))))
+      await Promise.all(agents.map((a, i) => hwWork(g, a, 1000 + i * 250)))
+      agents.forEach((a, i) => hwVerdict(a, c.reviewers[i].name === c.bad ? 'CHANGES' : 'PASS'))
+      hwLog(c.reviewers.map((r) => `${r.name}: ${r.name === c.bad ? 'CHANGES' : 'PASS'}`).join('   '), 'out')
+      hwChip('review', `${c.bad} · CHANGES`, 'bad'); await hwFade(g, 'hw-chip-review', 1, 250); hwStation('review', 'fail')
+      await hwWait(g, 700); await Promise.all(agents.map((a) => hwRetire(g, a)))
+      hwLog(`round 2 of ${R}: back to build with the findings`, 'out')
+      hwLoop('review', true); await hwArc(g, 'hw-loop-review', 1400, 8); hwLoop('review', false)
+      hwJob('build', 3); hwStation('review', ''); hwStation('gate', ''); hwStation('build', 'active'); hwZone('lineup', 'done')
+    } })
+  ch.push({ title: 'Findings fixed, all pass', text: `The builder addresses the review findings. The job then goes through the gate and the <em>whole</em> review panel again, not just the reviewer who objected. If round ${R} still ended in FAIL or CHANGES, the job would stop at <code>needs-human</code> rather than loop forever.`,
+    async run(g) {
+      await Promise.all([hwFade(g, 'hw-chip-gate', 0, 150), hwFade(g, 'hw-chip-review', 0, 150)])
+      const a = await hwSpawn(g, 'build', 'builder', 0); hwLog('builder fixes the review findings', 'out')
+      await hwWork(g, a, 1000); await hwRetire(g, a); hwStation('build', 'done')
+      hwJob('gate', 3); await hwToStation(g, 'build', 'gate'); hwLog('factory/bin/gate 042', 'cmd')
+      hwChip('gate', 'checks.md · PASS', 'good'); await hwFade(g, 'hw-chip-gate', 1, 200); await hwPulse(g, 'gate', 600)
+      hwStation('gate', 'done'); hwJob('review', 3); await hwToStation(g, 'gate', 'review')
+      const agents = await Promise.all(c.reviewers.map((r, i) => hwSpawn(g, 'review', r.name, hwFanX(i, c.reviewers.length))))
+      await Promise.all(agents.map((ag, i) => hwWork(g, ag, 700 + i * 150)))
+      agents.forEach((ag) => hwVerdict(ag, 'PASS')); hwLog('all reviewers: PASS', 'good')
+      hwChip('review', 'all PASS', 'good'); await hwFade(g, 'hw-chip-review', 1, 200)
+      await hwWait(g, 500); await Promise.all(agents.map((ag) => hwRetire(g, ag)))
+      hwStation('review', 'done'); hwJob('approve', 3); await hwToStation(g, 'review', 'approve')
+    } })
+  ch.push({ title: 'The approver signs off', text: `An <strong>approver</strong> subagent reads the whole evidence trail (spec, builds, gate logs and every review) and writes <code>decision.md</code>: <code>APPROVE</code> to land, or <code>ESCALATE</code> to hand the decision to a person.`,
+    async run(g) {
+      const a = await hwSpawn(g, 'approve', 'approver', 0); await hwWork(g, a, 1300)
+      hwChip('approve', 'APPROVE', 'good'); await hwFade(g, 'hw-chip-approve', 1, 300)
+      hwLog('APPROVE: evidence complete, all gates and reviews passed', 'good'); await hwRetire(g, a)
+      hwStation('approve', 'done'); hwJob('merging', 3); await hwToStation(g, 'approve', 'merge')
+    } })
+  ch.push({ title: 'Merge', text: `<code>factory/bin/job merge</code> re-runs the gate against the final branch (<code>merge-checks.md</code>) and lands it on <code>${esc(c.base)}</code>. ${c.handoff ? `Because the ${esc(c.line)} line hands off to <code>${esc(c.handoff)}</code>, the job isn't finished yet, so no record is written and the issue stays open.` : 'This is the final line, so the job record is committed with the work and the linked issue is closed.'} Token usage is added to the ledger on every save. The factory never pushes or deploys.`,
+    async run(g) {
+      hwLog('factory/bin/job merge 042', 'cmd'); hwLog('factory/bin/gate 042 --merge → PASS', 'good')
+      hwChip('merge', 'merge checks PASS', 'good'); await hwFade(g, 'hw-chip-merge', 1, 300); await hwPulse(g, 'merge', 900)
+      hwZone('landed', 'active'); hwText('hw-l1', `✓ on ${c.base}`); hwLog(`landed on ${c.base} (local only, nothing pushed)`, 'out')
+      hwZone('wt', 'done')
+      if (!c.handoff) { hwText('hw-l2', '✓ record'); hwText('hw-l3', '✓ issue closed'); hwLog('issue #42 closed · label factory-done', 'good'); hwJob('merged', null); hwZone('job', 'done') }
+      hwStation('merge', 'done'); await hwWait(g, 400)
+    } })
+  if (c.handoff) ch.push({ title: `Hand-off to the ${c.handoff} line`, text: `The same job starts a new <em>pass</em> on the <code>${esc(c.handoff)}</code> line, with a fresh worktree and a hand-off note describing what just landed. It re-enters at spec and goes through the same build, gate, review, approve and merge stations under that line's own playbook. When this final line merges, the job record is committed alongside the work, and the GitHub issue is closed with a comment and the <code>factory-done</code> label.`,
+    async run(g) {
+      hwJob('spec', 0, c.handoff); hwZone('docs', 'active'); hwFlow('hw-c-hand', true)
+      await hwMove(g, 'hw-token', [[hwCx('merge'), HW_SLOT], [1150, HW_SLOT], [1150, 592], [hwCx('spec'), 592], [hwCx('spec'), 628]], 1800)
+      hwFlow('hw-c-hand', false); hwLog(`pass 2 · line ${c.handoff}: spec → build → gate → review → approve → merge`, 'out')
+      const ks = ['spec', 'build', 'gate', 'review', 'approve', 'merge']
+      for (let i = 0; i < ks.length; i++) {
+        hwMini(ks[i], 'active'); hwJob(ks[i] === 'merge' ? 'merging' : ks[i], 1, c.handoff); await hwWait(g, 450)
+        hwMini(ks[i], 'done')
+        if (i < ks.length - 1) await hwMove(g, 'hw-token', [[hwCx(ks[i]), 628], [hwCx(ks[i + 1]), 628]], 450)
+      }
+      hwText('hw-l2', '✓ record'); hwText('hw-l3', '✓ issue closed'); hwZone('docs', 'done')
+      hwLog('job record committed · issue #42 closed · factory-done', 'good'); hwJob('merged', null, c.handoff); hwZone('job', 'done')
+    } })
+  ch.push({ title: 'When it stops for you', text: `The factory pauses instead of guessing. <strong>needs-info</strong> means triage had a question: answer it with <code>factory/bin/job answer</code> and the job goes back to triage. <strong>needs-human</strong> means a build was BLOCKED, the round limit (${R}) ran out, or the approver escalated: give feedback with <code>/factory &lt;feedback&gt;</code> to resume at build, or reject the job. <strong>rejected</strong> closes the job, posts your reason on the issue and adds the <code>factory-rejected</code> label. Every step's evidence stays in <code>factory/jobs/&lt;id&gt;/</code>, and the Pipeline view shows it live.`,
+    async run(g) {
+      for (const [id, line] of [['hw-x-info', 'needs-info  → factory/bin/job answer <id>  → back to triage'],
+        ['hw-x-human', 'needs-human → /factory <feedback>  → back to build (or merge, or reject)'],
+        ['hw-x-rej', 'rejected    → factory/bin/job reject <id>  → reason posted on the issue']]) {
+        $(id).classList.add('on'); hwLog(line, 'out'); await hwWait(g, 1300)
+      }
+    } })
+  return ch
+}
+
+// -- scene helpers --
+const hwEl = (id) => (typeof id === 'string' ? $(id) : id)
+function hwPlace(id, x, y) { const e = hwEl(id); e._p = [x, y]; e.setAttribute('transform', `translate(${x} ${y})`) }
+function hwState(e, state) { if (!e) return; e.classList.remove('active', 'done', 'fail', 'off'); if (state) e.classList.add(state) }
+const hwZone = (id, state) => hwState($(`hw-z-${id}`), state)
+const hwStation = (k, state) => hwState($(`hw-st-${k}`), state)
+const hwMini = (k, state) => hwState($(`hw-d-${k}`), state)
+function hwFlow(id, on) { const e = $(id); if (e) e.classList.toggle('flow', on) }
+function hwLoop(k, on) { $(`hw-loop-${k}`).classList.toggle('on', on) }
+function hwText(id, t) { $(id).textContent = t }
+function hwJob(stage, round, line, fresh) {
+  hwText('hw-job-stage', `stage: ${stage} · line ${line || hw.c.line}`)
+  hwText('hw-job-round', fresh ? 'just created' : round === null ? 'finished' : round ? `round ${round} of ${hw.c.rounds}` : 'pass started, worktree ready')
+}
+function hwChip(k, text, tone) {
+  const g = $(`hw-chip-${k}`), w = Math.max(64, text.length * 5.8 + 14), cx = hwCx(k)
+  g.setAttribute('class', `chip reveal ${tone}`)
+  const r = g.querySelector('rect'); r.setAttribute('x', cx - w / 2); r.setAttribute('width', w)
+  g.querySelector('text').textContent = text
+}
+function hwLineupChip(i, r) {
+  const g = document.createElementNS(HW_NS, 'g'), t = `${r.name} · ${r.model}`
+  const x = 780 + (i % 2) * 108, y = 534 + Math.floor(i / 2) * 15
+  g.setAttribute('class', 'chip')
+  g.innerHTML = `<rect x="${x}" y="${y}" width="102" height="13" rx="2"/><text x="${x + 5}" y="${y + 9.5}" style="font-size:8.5px">${esc(t)}</text>`
+  $('hw-lineup').appendChild(g)
+}
+function hwGhost(x, y, label) {
+  const g = document.createElementNS(HW_NS, 'g'); g.setAttribute('class', 'token ghost')
+  g.innerHTML = `<rect x="-26" y="-9" width="52" height="18" rx="3"/><text x="0" y="3.5" text-anchor="middle">${label}</text>`
+  $('hw-dyn').appendChild(g); hwPlace(g, x, y); return g
+}
+const hwFanX = (i, n) => (n < 2 ? 0 : (i - (n - 1) / 2) * Math.min(42, 150 / (n - 1)))
+function hwLog(text, kind) {
+  const d = document.createElement('div'); d.className = kind; d.textContent = text
+  const log = $('hw-log'); log.appendChild(d); while (log.children.length > 9) log.firstChild.remove()
+}
+
+// -- animation primitives: pausable, speed-aware, cancelled by bumping hw.gen --
+function hwTween(g, ms, fn) {
+  if (g !== hw.gen) return Promise.reject(HW_CANCEL)
+  if (hw.instant || ms <= 0) { fn(1); return Promise.resolve() }
+  return new Promise((resolve, reject) => {
+    let done = 0, last = null
+    const frame = (now) => {
+      if (g !== hw.gen) return reject(HW_CANCEL)
+      const dt = last === null ? 0 : Math.min(now - last, 50); last = now
+      if (hw.paused) { last = null; return setTimeout(() => requestAnimationFrame(frame), 200) }
+      done += dt * hw.speed
+      const t = Math.min(done / ms, 1)
+      fn(t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2)
+      if (t >= 1) resolve(); else requestAnimationFrame(frame)
+    }
+    requestAnimationFrame(frame)
+  })
+}
+const hwWait = (g, ms) => hwTween(g, ms, () => {})
+function hwFade(g, id, to, ms) {
+  const e = hwEl(id), from = Number(e.getAttribute('opacity') ?? 1)
+  return hwTween(g, ms, (t) => e.setAttribute('opacity', String(from + (to - from) * t)))
+}
+function hwMove(g, id, pts, ms) {
+  const e = hwEl(id), seg = []
+  let total = 0
+  for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(l); total += l }
+  return hwTween(g, ms, (t) => {
+    let d = t * total, i = 0
+    while (i < seg.length - 1 && d > seg[i]) d -= seg[i++]
+    const f = seg[i] ? Math.min(d / seg[i], 1) : 1
+    hwPlace(e, pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f)
+  })
+}
+async function hwArc(g, pathId, ms, endShift) {
+  const p = $(pathId), L = p.getTotalLength()
+  await hwTween(g, ms, (t) => { const q = p.getPointAtLength(t * L); hwPlace('hw-token', q.x, q.y) })
+  await hwMove(g, 'hw-token', [hwEl('hw-token')._p, [hwCx('build'), HW_SLOT]], 250 + endShift)
+}
+async function hwToStation(g, from, to) {
+  hwFlow(`hw-c-${from}`, true); hwStation(to, 'active')
+  await hwMove(g, 'hw-token', [[hwCx(from), HW_SLOT], [hwCx(to), HW_SLOT]], 800)
+  hwFlow(`hw-c-${from}`, false)
+}
+async function hwPulse(g, k, ms) {
+  const box = $(`hw-st-${k}`).querySelector('.box')
+  box.setAttribute('stroke-dasharray', '6 4')
+  try { await hwTween(g, ms, (t) => box.setAttribute('stroke-dashoffset', String(-t * 60))) } finally { box.removeAttribute('stroke-dasharray'); box.removeAttribute('stroke-dashoffset') }
+}
+async function hwSpawn(g, k, label, dx) {
+  const a = document.createElementNS(HW_NS, 'g'); a.setAttribute('class', 'agent'); a.setAttribute('opacity', '0')
+  a.innerHTML = `<line x1="0" y1="-14" x2="0" y2="-19" class="ink"/><circle cx="0" cy="-20" r="1.8" style="fill:var(--ink)"/>
+    <rect class="head" x="-16" y="-14" width="32" height="26" rx="9"/><rect class="visor" x="-11" y="-7" width="22" height="10" rx="5"/>
+    <circle class="eye" cx="-5" cy="-2" r="2"/><circle class="eye" cx="5" cy="-2" r="2"/>
+    <text class="tag" x="0" y="25" text-anchor="middle">${esc(label)}</text>`
+  $('hw-dyn').appendChild(a); hwPlace(a, hwCx(k), 74)
+  await Promise.all([hwFade(g, a, 1, 350), hwMove(g, a, [[hwCx(k), 74], [hwCx(k) + dx, 196]], 800)])
+  return a
+}
+async function hwWork(g, a, ms) { a.classList.add('working'); await hwWait(g, ms); a.classList.remove('working') }
+function hwVerdict(a, v) { const t = a.querySelector('.tag'); t.textContent = `${t.textContent} ${v === 'PASS' ? '✓' : '✗'}`; t.classList.add(v === 'PASS' ? 'verdict-good' : 'verdict-bad') }
+async function hwRetire(g, a) {
+  const [x, y] = a._p
+  await Promise.all([hwFade(g, a, 0, 400), hwMove(g, a, [[x, y], [x, y - 40]], 400)]); a.remove()
+}
+
+// -- player --
+function hwReset() {
+  $('hw-dyn').innerHTML = ''; $('hw-lineup').innerHTML = ''; $('hw-log').innerHTML = ''
+  document.querySelectorAll('#hw-svg .st, #hw-svg .zone').forEach((e) => hwState(e, ''))
+  for (const z of ['job', 'wt', 'lineup', 'landed', 'docs']) hwZone(z, 'off')
+  document.querySelectorAll('#hw-svg .exc.on, #hw-svg .loop.on').forEach((e) => e.classList.remove('on'))
+  document.querySelectorAll('#hw-svg .flow').forEach((e) => e.classList.remove('flow'))
+  document.querySelectorAll('#hw-svg [id^="hw-chip-"]').forEach((e) => e.setAttribute('opacity', '0'))
+  $('hw-token').setAttribute('opacity', '0'); $('hw-ghosts').setAttribute('opacity', '0')
+  hwText('hw-job-stage', 'no job yet'); hwText('hw-job-round', ''); hwText('hw-l1', '—'); hwText('hw-l2', ''); hwText('hw-l3', '')
+}
+function hwShowChapter(i) {
+  hw.chapter = i
+  const c = hw.chapters[i]
+  $('hw-title').textContent = `${String(i + 1).padStart(2, '0')} · ${c.title}`
+  $('hw-text').innerHTML = c.text
+  $('hw-log').innerHTML = ''
+  document.querySelectorAll('.hw-chapters button').forEach((b, j) => {
+    if (j === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current')
+    b.classList.toggle('seen', j < i)
+  })
+  $('hw-bar').style.width = `${((i + 1) / hw.chapters.length) * 100}%`
+  $('hw-prev').disabled = i === 0; $('hw-next').disabled = i === hw.chapters.length - 1
+}
+function hwSyncPlay() {
+  const b = $('hw-play'); if (!b) return
+  b.textContent = hw.paused ? 'Play' : 'Pause'; b.setAttribute('aria-pressed', String(!hw.paused))
+}
+async function hwGo(k) {
+  const g = ++hw.gen
+  hwReset(); hw.instant = true; hw.finished = false
+  try {
+    for (let i = 0; i < k; i++) await hw.chapters[i].run(g)
+    for (let i = k; i < hw.chapters.length; i++) {
+      hw.instant = hw.reduced
+      hwShowChapter(i)
+      await hw.chapters[i].run(g)
+      if (i === hw.chapters.length - 1) { hw.finished = true; hw.paused = true; hwSyncPlay(); return }
+      if (hw.stopAfter || hw.reduced) { hw.stopAfter = false; hw.paused = true; hwSyncPlay() }
+      hw.instant = false
+      await hwWait(g, 1600)
+    }
+  } catch (e) { if (e !== HW_CANCEL) throw e }
+}
+
+async function buildHow() {
+  let cfg = {}
+  try { cfg = JSON.parse(await fetchText('config.json')) } catch { /* labels fall back to generic values */ }
+  hw.c = hwSetup(cfg)
+  hw.chapters = hwChapters(hw.c)
+  $('view-how').innerHTML = `<div class="hw-sheet">
+    <h2>How the factory works</h2>
+    <p class="lede">Follow one GitHub issue through the factory, from intake to landed code. The operator spawns a fresh agent for each step and a deterministic gate checks the work. Failures loop back to the builder until the job passes, or until the round limit hands it to you.</p>
+    <div class="hw-stage">${hwSvg(hw.c)}</div>
+    <div class="hw-controls">
+      <button class="hw-btn" id="hw-play" type="button" aria-pressed="true">Pause</button>
+      <button class="hw-btn" id="hw-prev" type="button">‹ Back</button>
+      <button class="hw-btn" id="hw-next" type="button">Next ›</button>
+      <button class="hw-btn" id="hw-restart" type="button">Restart</button>
+      <button class="hw-btn" id="hw-speed" type="button" title="Playback speed">1×</button>
+      <div class="hw-progress" aria-hidden="true"><i id="hw-bar"></i></div>
+      ${hw.reduced ? '<span class="hw-note">Reduced motion is on: each step shows its end state. Use Next.</span>' : ''}
+    </div>
+    <div class="hw-grid">
+      <ol class="hw-chapters">${hw.chapters.map((c, i) => `<li><button type="button" data-hw-ch="${i}">${esc(c.title)}</button></li>`).join('')}</ol>
+      <div class="hw-narr">
+        <div aria-live="polite"><h3 id="hw-title"></h3><p id="hw-text"></p></div>
+        <div class="hw-log" id="hw-log" aria-live="off" aria-label="Commands and output for this step"></div>
+      </div>
+    </div>
+  </div>`
+  const step = (k) => { hw.stopAfter = hw.paused; hw.paused = false; hwSyncPlay(); hwGo(k) }
+  $('view-how').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return
+    if (b.dataset.hwCh) return step(Number(b.dataset.hwCh))
+    if (b.id === 'hw-play') {
+      // Finished: Play starts over. Otherwise it toggles pause.
+      if (hw.finished) { hw.paused = false; hwSyncPlay(); return hwGo(0) }
+      hw.paused = !hw.paused; return hwSyncPlay()
+    }
+    if (b.id === 'hw-prev') return step(Math.max(0, hw.chapter - 1))
+    if (b.id === 'hw-next') return step(Math.min(hw.chapters.length - 1, hw.chapter + 1))
+    if (b.id === 'hw-restart') { hw.paused = false; hwSyncPlay(); return hwGo(0) }
+    if (b.id === 'hw-speed') { hw.speed = hw.speed === 1 ? 2 : hw.speed === 2 ? 0.5 : 1; b.textContent = `${hw.speed === 0.5 ? '½' : hw.speed}×` }
+  })
+  hw.paused = hw.reduced || view !== 'how'
+  hw.wasPlaying = !hw.reduced && view !== 'how'
+  hwSyncPlay()
+  hwGo(0)
+}
+
+// Called by setView: build on the first visit, pause while hidden, resume if it was playing.
+function howVisible(on) {
+  if (on) {
+    if (!hw.built) { hw.built = true; buildHow().catch(() => { hw.built = false }); return }
+    if (hw.wasPlaying) { hw.paused = false; hw.wasPlaying = false; hwSyncPlay() }
+  } else if (hw.built && $('hw-play') && !hw.paused) {
+    hw.wasPlaying = true; hw.paused = true; hwSyncPlay()
+  }
 }
 
 // ---- Theme ---------------------------------------------------------------
