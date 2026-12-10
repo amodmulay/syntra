@@ -570,6 +570,14 @@ const SHORT = { code: 'code', ux: 'ux', ui: 'ui', security: 'sec' }
 
 const modelName = (m) => String(m).replace(/^claude-/, '').replace(/-\d+(-\d+)?$/, '')
 // Distinct models a job has used, e.g. "haiku · sonnet"; per-step detail goes in the title.
+// job.json rounds cost_usd to whole cents, so a cheap job (a Haiku triage costs
+// under half a cent) reads $0.00. Its per-step rows keep four decimals.
+function jobCost(j) {
+  const fromRows = (Array.isArray(j.models) ? j.models : []).reduce((s, r) => s + (Number(r.cost) || 0), 0)
+  return Math.max(Number(j.cost_usd) || 0, fromRows)
+}
+function money(c) { return c > 0 && c < 0.005 ? '<$0.01' : `$${c.toFixed(2)}` }
+
 function modelsChip(job) {
   const rows = job.models || []
   if (!rows.length) return ''
@@ -581,7 +589,7 @@ function modelsTable(job) {
   const rows = job.models || []
   if (!rows.length) return ''
   return `<table class="models-table"><thead><tr><th>Step</th><th>Model</th><th>Calls</th><th>Tokens</th><th>Cost</th></tr></thead><tbody>${
-    rows.map((r) => `<tr><td>${esc(r.step)}</td><td>${esc(r.model)}</td><td>${r.calls}</td><td>${r.tokens.toLocaleString()}</td><td>$${Number(r.cost).toFixed(2)}</td></tr>`).join('')
+    rows.map((r) => `<tr><td>${esc(r.step)}</td><td>${esc(r.model)}</td><td>${r.calls}</td><td>${r.tokens.toLocaleString()}</td><td>${money(Number(r.cost) || 0)}</td></tr>`).join('')
   }</tbody></table>`
 }
 
@@ -671,7 +679,7 @@ function card(job, rounds) {
     job.line ? `<span class="line">${esc(job.line)} · pass ${esc(job.pass)}</span>` : '',
     risk ? `<span class="risk-${esc(risk)}">${esc(risk)}</span>` : '',
     modelsChip(job),
-    `<span>$${Number(job.cost_usd).toFixed(2)}</span>`,
+    `<span>${money(jobCost(job))}</span>`,
     `<span>${elapsed(job)}</span>`,
   ].join('')
   return `
@@ -702,7 +710,7 @@ function recordCard(r) {
     r.line ? `<span class="line">${esc(r.line)}${r.pass != null ? ` · pass ${esc(r.pass)}` : ''}</span>` : '',
     risk ? `<span class="risk-${esc(risk)}">${esc(risk)}</span>` : '',
     modelsChip(r),
-    `<span>$${(Number(r.cost_usd) || 0).toFixed(2)}</span>`,
+    `<span>${money(jobCost(r))}</span>`,
     `<span>${r.ended ? elapsed(r) : '—'}</span>`,
   ].join('')
   const rejected = r.stage === 'rejected' ? '<span class="flag wait">rejected</span>' : ''
@@ -751,12 +759,12 @@ async function render() {
     $('banner').innerHTML = banner
   }
   const running = jobs.filter((j) => LIVE.has(j.stage)).length
-  const cost = [...jobs, ...shown].reduce((sum, j) => sum + (Number(j.cost_usd) || 0), 0)
+  const cost = [...jobs, ...shown].reduce((sum, j) => sum + jobCost(j), 0)
   const needYou = jobs.filter((j) => j.stage === 'needs-human' || j.stage === 'needs-info').length
   const merged = jobs.filter((j) => j.stage === 'merged').length + shown.filter((r) => r.stage === 'merged').length
   const tile = (cls, label, value, on = '') => `<div class="kpi ${cls}"><div class="k-label">${label}</div><div class="k-value ${on}">${value}</div></div>`
   $('kpis').innerHTML = tile('k-run', 'Running now', running) + tile('k-human', 'Needs you', needYou, needYou ? 'on' : '') +
-    tile('k-done', 'Merged', merged) + tile('k-cost', 'API-equivalent cost', `$${cost.toFixed(2)}`)
+    tile('k-done', 'Merged', merged) + tile('k-cost', 'API-equivalent cost', money(cost))
 }
 
 // ---- Views: tasks not picked up, and per-task statistics ------------------
@@ -869,19 +877,19 @@ async function renderStats() {
     const known = (j.models || []).length > 0
     const t = jobTokens(j)
     tokens += t
-    cost += Number(j.cost_usd)
+    cost += jobCost(j)
     const done = j.stage === 'merged' || j.stage === 'rejected'
     if (done) { finished += 1; if (j.interventions && j.interventions.total === 0) auto += 1 }
     const a = autonomy(j)
-    const names = known ? [...new Set(j.models.map((r) => modelName(r.model)))].join(' · ') : (Number(j.cost_usd) > 0 ? 'n/a' : '—')
+    const names = known ? [...new Set(j.models.map((r) => modelName(r.model)))].join(' · ') : (jobCost(j) > 0 ? 'n/a' : '—')
     const tip = known ? j.models.map((r) => `${r.step}: ${r.model} (${r.calls} calls, ${r.tokens.toLocaleString()} tokens)`).join('\n')
       : 'Recorded before per-step models were tracked'
     return `<tr data-job="${esc(j.id)}" tabindex="0">
       <td><div class="t-title">${esc(j.title)}</div><div class="t-sub">${esc(j.id)}${j.line ? ` · ${esc(j.line)}` : ''}</div></td>
       <td><span class="badge">${esc(j.stage)}</span></td>
       <td class="mono" title="${esc(tip)}">${esc(names)}</td>
-      <td class="num">${known ? t.toLocaleString() : (Number(j.cost_usd) > 0 ? 'n/a' : '—')}</td>
-      <td class="num">$${Number(j.cost_usd).toFixed(2)}</td>
+      <td class="num">${known ? t.toLocaleString() : (jobCost(j) > 0 ? 'n/a' : '—')}</td>
+      <td class="num">${money(jobCost(j))}</td>
       <td class="num">${esc(elapsed(j))}</td>
       <td class="num">${j.interventions ? j.interventions.total : '—'}</td>
       <td><span class="badge ${a.cls}" title="${esc(a.tip)}">${esc(a.text)}</span></td></tr>`
@@ -894,7 +902,7 @@ async function renderStats() {
       ${rows.length ? `<div class="table-wrap"><table>
         <thead><tr><th>Task</th><th>Stage</th><th>Model</th><th class="num">Tokens</th><th class="num">Cost</th><th class="num">Elapsed</th><th class="num">Human steps</th><th>Autonomy</th></tr></thead>
         <tbody>${body}</tbody>
-        <tfoot><tr><td>Total</td><td></td><td></td><td class="num">${tokens.toLocaleString()}</td><td class="num">$${cost.toFixed(2)}</td><td></td><td></td>
+        <tfoot><tr><td>Total</td><td></td><td></td><td class="num">${tokens.toLocaleString()}</td><td class="num">${money(cost)}</td><td></td><td></td>
         <td>${auto} of ${finished} finished fully autonomous</td></tr></tfoot></table></div>`
         : '<div class="empty">No jobs yet.</div>'}</div>`)
 }
@@ -1025,7 +1033,7 @@ const firstLines = new Map()
 async function refreshDrawer() {
   const job = jobs.find((j) => j.id === openJobId)
   if (!job) return
-  $('d-num').textContent = `${job.id} · ${job.stage}${job.line ? ` · ${job.line}` : ''}${job.round ? ` · round ${job.round}` : ''} · $${Number(job.cost_usd).toFixed(2)} · ${elapsed(job)}`
+  $('d-num').textContent = `${job.id} · ${job.stage}${job.line ? ` · ${job.line}` : ''}${job.round ? ` · round ${job.round}` : ''} · ${money(jobCost(job))} · ${elapsed(job)}`
   $('d-title').textContent = job.title
   $('d-links').innerHTML = `<span>${esc(job.topic)}</span>${modelsTable(job)}`
 

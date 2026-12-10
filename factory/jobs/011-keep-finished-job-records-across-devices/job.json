@@ -42,12 +42,12 @@
   },
   "gate": "PASS",
   "reviews": {
-    "code": "PASS",
-    "ux": "PASS",
-    "ui": "PASS",
-    "security": "PASS"
+    "code": "pending",
+    "ux": "pending",
+    "ui": "pending",
+    "security": "pending"
   },
-  "cost_usd": 0.35,
+  "cost_usd": 0.48,
   "models": [
     {
       "step": "build",
@@ -73,9 +73,16 @@
     {
       "step": "spec",
       "model": "claude-haiku-5-5",
-      "calls": 55,
-      "tokens": 2315661,
-      "cost": 0.0892
+      "calls": 86,
+      "tokens": 7825803,
+      "cost": 0.1891
+    },
+    {
+      "step": "triage",
+      "model": "claude-haiku-5-5",
+      "calls": 10,
+      "tokens": 389349,
+      "cost": 0.0384
     }
   ],
   "started": "2026-11-24T07:07:52Z",

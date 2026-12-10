@@ -308,8 +308,45 @@ def write_topic_md(job):
 
 
 def transcripts_dir():
+    """This project's Claude Code transcript folder.
+
+    Claude Code names it after the session's working directory with every
+    non-alphanumeric character turned into `-`. The drive letter's case can
+    differ from REPO's (`d--repo-x` vs `D--repo-x`), which only matters on a
+    case-sensitive filesystem, so an exact miss falls back to a case-insensitive
+    match among the existing folders.
+    """
     config = Path(os.environ.get("CLAUDE_CONFIG_DIR", Path.home() / ".claude"))
-    return config / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(REPO))
+    projects = config / "projects"
+    slug = re.sub(r"[^A-Za-z0-9]", "-", str(REPO))
+    exact = projects / slug
+    if exact.is_dir() or not projects.is_dir():
+        return exact
+    for d in projects.iterdir():
+        if d.is_dir() and d.name.lower() == slug.lower():
+            return d
+    return exact
+
+
+def norm_path(path):
+    """A path compared loosely: forward slashes, lower case, no trailing slash or quoting."""
+    return str(path).strip().rstrip(".,; ").strip("`'\"").replace("\\", "/").rstrip("/").lower()
+
+
+def names_job_folder(text, job_id):
+    """True if a prompt's `Job folder: <path>/` line names this job's folder.
+
+    The operator writes that line itself, so the path may use either slash, any
+    drive-letter case, backticks, or be relative to the repo. Any of those match
+    as long as the path ends in factory/jobs/<job-id>.
+    """
+    # The folder must be a whole path segment: `.../jobs/1001-x/` matches 1001-x,
+    # but `.../jobs/1001-x-other/` does not. Text may follow on the same line.
+    want = re.compile(r"(?:^|[/\s`'\"])factory/jobs/" + re.escape(job_id.lower()) + r"(?=$|[/\s`'\".,;])")
+    for m in re.finditer(r"Job folder:[ \t]*(.+)", text):
+        if want.search(m.group(1).replace("\\", "/").lower()):
+            return True
+    return False
 
 
 def prompt_text(line):
@@ -325,7 +362,7 @@ STEP_FILES = {"triage.md": "triage", "spec.md": "spec", "build.md": "build",
 
 def step_of(job, entries):
     """Which factory step a subagent performed, from the job files it wrote."""
-    root = str(job_dir(job["id"])).replace("\\", "/") + "/"
+    root = norm_path(job_dir(job["id"])) + "/"
     for entry in entries:
         msg = entry.get("message")
         if entry.get("type") != "assistant" or not isinstance(msg, dict) or not isinstance(msg.get("content"), list):
@@ -333,7 +370,7 @@ def step_of(job, entries):
         for block in msg["content"]:
             if block.get("type") != "tool_use":
                 continue
-            path = str((block.get("input") or {}).get("file_path", "")).replace("\\", "/")
+            path = norm_path((block.get("input") or {}).get("file_path", ""))
             if not path.startswith(root):
                 continue
             name = path.rsplit("/", 1)[-1]
@@ -351,15 +388,15 @@ def usage_by_step(job):
     Claude Code writes each subagent's messages, with model and token usage, to
     <config>/projects/<project>/<session>/subagents/agent-<id>.jsonl. Every
     factory prompt starts with `Job folder: <path>/`, which ties a transcript to
-    its job across sessions. Returns one row per (step, model).
+    its job across sessions (see names_job_folder for what counts as a match).
+    Returns one row per (step, model).
     """
-    needle = f"Job folder: {job_dir(job['id'])}/"
     prices = CONFIG["prices_usd_per_mtok"]
     rows = {}
     for path in transcripts_dir().glob("*/subagents/agent-*.jsonl"):
         with path.open(encoding="utf8", errors="replace") as f:
             first = f.readline()
-            if not first or needle not in prompt_text(first):
+            if not first or not names_job_folder(prompt_text(first), job["id"]):
                 continue
             entries = [json.loads(line) for line in f]
         usage_by_message = {}
